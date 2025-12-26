@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quick Image Share</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Alpine CDN -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+<div
+    x-data="uploader()"
+    class="w-80 h-80 border-2 border-dashed border-gray-400 rounded-lg
+           flex items-center justify-center cursor-pointer bg-white"
+    @dragover.prevent
+    @drop.prevent="handleDrop($event)"
+    @click="$refs.file.click()"
+>
+
+    <!-- Upload View -->
+    <template x-if="!qr">
+        <div class="text-center text-gray-500">
+            <p class="text-lg font-semibold">Drop image here</p>
+            <p class="text-sm">or click to upload</p>
+        </div>
+    </template>
+
+    <!-- QR View -->
+    <template x-if="qr">
+        <img :src="qr" class="w-48 h-48" />
+    </template>
+
+    <input
+        type="file"
+        accept="image/*"
+        class="hidden"
+        x-ref="file"
+        @change="upload($event.target.files[0])"
+    >
+</div>
+
+<script>
+function uploader() {
+    return {
+        qr: null,
+
+        handleDrop(e) {
+            console.log('Files dropped!!');
+            this.upload(e.dataTransfer.files[0]);
+        },
+
+        async upload(file) {
+            if (!file) return;
+
+            const form = new FormData();
+            form.append('image', file);
+
+            const res = await fetch('http://localhost:3000/upload', {
+                method: 'POST',
+                body: form
+            });
+
+            const data = await res.json();
+            this.qr = data.qr;
+        }
+    }
+}
+</script>
+
+</body>
+</html>
